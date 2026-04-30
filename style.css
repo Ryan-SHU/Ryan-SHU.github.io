@@ -757,7 +757,7 @@ body.live2d-hidden #live2dcanvas {
 /* =========================
    响应式
    ========================= */
-@media (max-width: 900px) {
+@media (max-width: 400px) {
   .live2d-assistant,
   .live2d-restore {
     display: none !important;
