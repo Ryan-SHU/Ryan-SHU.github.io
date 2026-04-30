@@ -29,7 +29,7 @@ const SITE_CONFIG = {
     如果用户系统设置了 reduce motion，
     那么点击动效会自动关闭。
   */
-  respectReducedMotion: true,
+  respectReducedMotion: false,
 
   /*
     点击特效参数
@@ -43,22 +43,22 @@ const SITE_CONFIG = {
 
       数量越多越梦幻，但也越容易显得乱。
     */
-    particleCount: 8,
+    particleCount: 10,
 
     /*
       星屑扩散的最小 / 最大距离
 
       数值越大，扩散范围越大。
     */
-    minDistance: 14,
-    maxDistance: 38,
+    minDistance: 18,
+    maxDistance: 46,
 
     /*
       星屑动画最短 / 最长持续时间
       单位：毫秒
     */
-    minDuration: 620,
-    maxDuration: 960,
+    minDuration: 700,
+    maxDuration: 1050,
 
     /*
       点击链接、按钮、输入框时是否跳过特效
@@ -66,7 +66,7 @@ const SITE_CONFIG = {
       true  = 点击这些交互元素时不触发
       false = 点击任何地方都触发
     */
-    ignoreInteractiveElements: true
+    ignoreInteractiveElements: false
   }
 };
 
