@@ -1,0 +1,610 @@
+/* =========================
+   全局变量
+   这里统一放颜色、阴影、字体等基础配置
+   后面要调风格时，优先改这里
+   ========================= */
+:root {
+  --bg: #f8fafc;
+  --card: rgba(255, 255, 255, 0.94);
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: rgba(226, 232, 240, 0.95);
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+
+  --white: #ffffff;
+  --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+
+  /* 长句签名更适合带一点书卷感的字体 */
+  --quote-font: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "Noto Serif SC", serif;
+
+  /* 页面正文用现代无衬线字体更清爽 */
+  --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+}
+
+/* 统一清除默认间距 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 平滑滚动，可有可无，但体验更自然 */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 全站基础样式 */
+body {
+  font-family: var(--body-font);
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+/* 链接默认不加下划线 */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 图片默认块级显示，避免底部空隙 */
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* =========================
+   首页背景层
+   关键点：
+   1. 背景图放在 ::before
+   2. 用 filter: blur() 虚化
+   3. scale() 放大，避免模糊后四周露白
+   4. ::after 叠一层暗色遮罩，让文字更清楚
+   ========================= */
+body.home {
+  min-height: 100vh;
+  position: relative;
+  color: var(--white);
+  background: #0f172a;
+  isolation: isolate;
+}
+
+/* 真正的背景图片层 */
+body.home::before {
+  content: "";
+  position: fixed;
+  inset: -30px;
+  z-index: -2;
+
+  /* 背景图路径：你现在用 JPG，所以这里直接写 jpg */
+  background: url("assets/background.jpg") center center / cover no-repeat;
+
+  /* 背景虚化强度，想更虚化就调大，比如 16px */
+  filter: blur(8px);
+
+  /* 放大一点，防止 blur 以后边缘出现空白 */
+  transform: scale(1.08);
+}
+
+/* 暗色遮罩 + 氛围光层 */
+body.home::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(37, 99, 235, 0.22), transparent 30%),
+    radial-gradient(circle at 82% 28%, rgba(14, 165, 233, 0.18), transparent 28%),
+    linear-gradient(135deg, rgba(2, 6, 23, 0.48), rgba(15, 23, 42, 0.76));
+}
+
+/* 确保内容层在背景之上 */
+nav,
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================
+   导航栏
+   ========================= */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+/* 首页导航半透明 */
+body.home nav {
+  background: rgba(15, 23, 42, 0.20);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+/* 子页面导航白色 */
+body:not(.home) nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 14px 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+body.home .brand {
+  color: var(--white);
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  transition: 0.2s ease;
+}
+
+/* 首页导航文字 */
+body.home .nav-links a {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* 首页 hover / active */
+body.home .nav-links a:hover,
+body.home .nav-links a.active {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* 子页 hover / active */
+body:not(.home) .nav-links a:hover,
+body:not(.home) .nav-links a.active {
+  background: #eff6ff;
+  color: var(--accent);
+}
+
+/* =========================
+   首页 hero 区域
+   ========================= */
+.hero {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px 56px;
+}
+
+.hero-card {
+  width: min(900px, 100%);
+}
+
+/* 头像：你用 jpg 也没问题 */
+.avatar-image {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 24px;
+  border: 4px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+}
+
+/* 首页名字 */
+.hero h1 {
+  font-size: clamp(2.3rem, 5vw, 3.8rem);
+  margin-bottom: 18px;
+  line-height: 1.15;
+}
+
+/* =========================
+   个性签名排版
+   这里是重点：
+   1. 用 blockquote 做引言块
+   2. 用楷体 / 宋体风格字体栈
+   3. 提高行距和字距
+   4. 半透明玻璃背景，增强气质
+   ========================= */
+.quote-text {
+  position: relative;
+  max-width: 880px;
+  margin: 0 auto 28px;
+
+  padding: 26px 34px 24px 40px;
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+
+  font-family: var(--quote-font);
+  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  line-height: 2;
+  letter-spacing: 0.05em;
+  text-align: left;
+  font-style: normal;
+
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.30);
+}
+
+/* 左上大引号 */
+.quote-text::before {
+  content: "“";
+  position: absolute;
+  left: 12px;
+  top: -10px;
+  font-size: 3.2rem;
+  line-height: 1;
+  opacity: 0.26;
+}
+
+/* 右下大引号 */
+.quote-text::after {
+  content: "”";
+  position: absolute;
+  right: 18px;
+  bottom: -28px;
+  font-size: 3.2rem;
+  line-height: 1;
+  opacity: 0.20;
+}
+
+/* 首页按钮组 */
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* 按钮基础样式 */
+.btn {
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+/* 首页按钮默认样式 */
+body.home .btn {
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--white);
+}
+
+body.home .btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+/* 主按钮 */
+body.home .btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+body.home .btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+/* 首页底部提示 */
+.home-note {
+  font-size: 0.94rem;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* =========================
+   子页面通用容器
+   ========================= */
+.container {
+  width: min(900px, calc(100% - 40px));
+  margin: 56px auto 80px;
+}
+
+.page-title {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+/* =========================
+   维护中卡片
+   ========================= */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.maintenance-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eff6ff;
+  color: var(--accent);
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+}
+
+.card h2 {
+  font-size: 1.28rem;
+  margin-bottom: 12px;
+}
+
+.card p {
+  margin-bottom: 14px;
+  color: #334155;
+}
+
+.maintenance-list {
+  padding-left: 20px;
+  color: #334155;
+  margin: 12px 0 18px;
+}
+
+.maintenance-list li {
+  margin-bottom: 8px;
+}
+
+.text-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.text-link:hover {
+  color: var(--accent-hover);
+}
+
+/* 页脚 */
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 0 20px 36px;
+}
+
+/* =========================
+   点击花朵绽开效果
+   说明：
+   1. 不需要任何花朵图片
+   2. 花瓣完全由 CSS 画出来
+   3. JS 只负责在点击位置创建这些元素
+   4. 如果以后你想换成 PNG/SVG 花瓣，可以改 .flower-petal 的背景
+   ========================= */
+
+/* 整个点击效果的容器，固定定位到点击位置 */
+.click-flower {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 999999;
+}
+
+/* 花朵中心 */
+.flower-center {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+
+  background: radial-gradient(circle at 35% 35%, #fff9c4, #f59e0b 70%, #d97706 100%);
+  box-shadow:
+    0 0 12px rgba(245, 158, 11, 0.55),
+    0 0 20px rgba(255, 255, 255, 0.25);
+
+  animation: flower-center-pop 900ms ease-out forwards;
+}
+
+/* 扩散的淡淡光环 */
+.flower-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 230, 180, 0.70);
+  animation: flower-ring-expand 850ms ease-out forwards;
+}
+
+/* 花瓣本体 */
+.flower-petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  width: var(--size, 22px);
+  height: calc(var(--size, 22px) * 1.45);
+
+  /* 让花瓣以底部为中心旋转展开 */
+  margin-left: calc(var(--size, 22px) / -2);
+  margin-top: calc(var(--size, 22px) * -1.15);
+  transform-origin: 50% 100%;
+
+  /* 花瓣造型：上圆下收 */
+  border-radius: 70% 70% 70% 70% / 100% 100% 40% 40%;
+
+  /* 花瓣颜色：白高光 + 彩色主体 */
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.96), hsla(var(--hue), 95%, 82%, 0.98) 38%, hsla(var(--hue), 76%, 62%, 0.98) 100%);
+
+  opacity: 0;
+  filter: drop-shadow(0 5px 10px rgba(255, 120, 160, 0.20));
+
+  animation: flower-petal-bloom var(--duration, 850ms) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* 小亮点 */
+.flower-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  margin-top: -2px;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.90);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+
+  animation: flower-spark-fly var(--duration, 700ms) ease-out forwards;
+}
+
+/* 花瓣绽开动画 */
+@keyframes flower-petal-bloom {
+  0% {
+    transform: rotate(var(--rotate)) translateY(0) scale(0.12);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--rotate)) translateY(calc(var(--distance) * -1)) scale(1) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+/* 中心点动画 */
+@keyframes flower-center-pop {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+
+/* 光环扩散动画 */
+@keyframes flower-ring-expand {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+/* 小亮点飞散动画 */
+@keyframes flower-spark-fly {
+  0% {
+    transform: translate(0, 0) scale(0.2);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+    opacity: 0;
+  }
+}
+
+/* =========================
+   Live2D 层级微调
+   不同库版本 DOM 结构可能略有差异
+   这里给常见 id 提高层级即可
+   ========================= */
+#live2d-widget,
+#live2dcanvas {
+  z-index: 30 !important;
+}
+
+/* =========================
+   响应式：手机端适配
+   ========================= */
+@media (max-width: 720px) {
+  .nav-inner {
+    flex-direction: column;
+  }
+
+  .hero {
+    min-height: auto;
+    padding-top: 80px;
+  }
+
+  .avatar-image {
+    width: 120px;
+    height: 120px;
+  }
+
+  .quote-text {
+    padding: 22px 24px 20px 28px;
+    line-height: 1.95;
+    letter-spacing: 0.03em;
+  }
+
+  .card {
+    padding: 22px;
+  }
+}
+
+/* =========================
+   如果用户系统设置为“减少动态效果”
+   那就尽量降低动画，提升可访问性
+   ========================= */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .btn,
+  .nav-links a {
+    transition: none;
+  }
+}
