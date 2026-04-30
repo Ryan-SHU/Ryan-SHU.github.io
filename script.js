@@ -3,78 +3,68 @@
   script.js
   =========================================
 
-  需要配合 style.css 中的这些类使用：
-
-  .click-spark
-  .spark-ring
-  .spark-core
-  .spark-dot
+  当前版本：
+  1. 不依赖 style.css 中的点击特效类
+  2. 点击后直接由 JS 生成“冷调梦幻”的微光星屑涟漪
+  3. 更容易排查问题
+  4. 已删除 Live2D 相关逻辑
 */
 
 /* =========================
    全局配置
    ========================= */
 const SITE_CONFIG = {
-  /*
-    是否开启点击微光效果
-
-    true  = 开启
-    false = 关闭
-  */
+  /* 是否开启点击特效 */
   enableClickSpark: true,
 
   /*
     是否尊重系统“减少动态效果”设置
-
-    如果用户系统设置了 reduce motion，
-    那么点击动效会自动关闭。
+    你现在先关闭，确保效果一定会出来
   */
   respectReducedMotion: false,
 
-  /*
-    点击特效参数
-  */
   clickSpark: {
-    /*
-      每次点击产生的星屑数量
-
-      推荐范围：
-      5 ~ 12
-
-      数量越多越梦幻，但也越容易显得乱。
-    */
+    /* 星屑数量 */
     particleCount: 10,
 
-    /*
-      星屑扩散的最小 / 最大距离
-
-      数值越大，扩散范围越大。
-    */
+    /* 星屑扩散距离 */
     minDistance: 18,
     maxDistance: 46,
 
-    /*
-      星屑动画最短 / 最长持续时间
-      单位：毫秒
-    */
+    /* 星屑运动时间 */
     minDuration: 700,
     maxDuration: 1050,
 
-    /*
-      点击链接、按钮、输入框时是否跳过特效
+    /* 点击交互元素时是否跳过 */
+    ignoreInteractiveElements: false,
 
-      true  = 点击这些交互元素时不触发
-      false = 点击任何地方都触发
-    */
-    ignoreInteractiveElements: false
+    /* 涟漪参数 */
+    ringSize: 16,
+    ringDuration: 1000,
+    ringScale: 3.9,
+
+    /* 中央微光参数 */
+    coreSize: 10,
+    coreDuration: 860,
+
+    /* 整体层级 */
+    zIndex: 999999
   }
 };
 
+/* 防止重复初始化 */
+let siteInitialized = false;
+
 /* =========================
-   页面加载完成后初始化
+   页面初始化入口
    ========================= */
-document.addEventListener("DOMContentLoaded", () => {
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function bootSite() {
+  if (siteInitialized) return;
+  siteInitialized = true;
+
+  const reduceMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (
     SITE_CONFIG.enableClickSpark &&
@@ -82,35 +72,37 @@ document.addEventListener("DOMContentLoaded", () => {
   ) {
     initClickSparkEffect();
   }
-});
+}
+
+/*
+  兼容两种情况：
+  1. script 在页面底部加载
+  2. script 在 DOMContentLoaded 之后才执行
+*/
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", bootSite);
+} else {
+  bootSite();
+}
 
 /* =========================
-   初始化点击微光效果
+   初始化点击效果
    ========================= */
 function initClickSparkEffect() {
   document.addEventListener(
     "pointerdown",
     (event) => {
-      /*
-        只响应主键点击：
-        - 鼠标左键
-        - 触屏点击
-
-        鼠标右键、中键不触发。
-      */
+      /* 只响应鼠标左键 / 触屏 */
       if (event.button !== undefined && event.button !== 0) {
         return;
       }
 
-      /*
-        点击链接、按钮、输入框时默认不触发特效，
-        避免页面交互区显得太乱。
-      */
+      /* 是否忽略交互元素 */
       if (SITE_CONFIG.clickSpark.ignoreInteractiveElements) {
-        const target = event.target instanceof Element ? event.target : null;
-
+        const target = event.target;
         if (
           target &&
+          target.nodeType === 1 &&
           target.closest(
             "a, button, input, textarea, select, label, summary, [role='button']"
           )
@@ -126,125 +118,216 @@ function initClickSparkEffect() {
 }
 
 /* =========================
-   创建一次点击微光效果
+   创建点击特效
+   这个版本完全使用 JS 内联样式，
+   不依赖 style.css 的 spark 类
    ========================= */
 function createClickSpark(x, y) {
-  /*
-    根容器
-    它本身没有宽高，只是定位到点击坐标。
-  */
-  const root = document.createElement("div");
-  root.className = "click-spark";
-  root.style.left = `${x}px`;
-  root.style.top = `${y}px`;
+  const config = SITE_CONFIG.clickSpark;
 
-  /*
-    外圈涟漪
-  */
+  /* 根容器 */
+  const root = document.createElement("div");
+  root.className = "js-click-spark-root";
+
+  applyStyles(root, {
+    position: "fixed",
+    left: `${x}px`,
+    top: `${y}px`,
+    width: "0",
+    height: "0",
+    pointerEvents: "none",
+    zIndex: String(config.zIndex),
+    overflow: "visible"
+  });
+
+  /* 外圈涟漪 */
   const ring = document.createElement("span");
-  ring.className = "spark-ring";
+  applyStyles(ring, {
+    position: "absolute",
+    left: "0",
+    top: "0",
+    width: `${config.ringSize}px`,
+    height: `${config.ringSize}px`,
+    marginLeft: `${-config.ringSize / 2}px`,
+    marginTop: `${-config.ringSize / 2}px`,
+    borderRadius: "999px",
+    border: "1px solid rgba(224, 231, 255, 0.74)",
+    boxShadow:
+      "0 0 14px rgba(255,255,255,0.08), 0 0 22px rgba(196,181,253,0.08), inset 0 0 8px rgba(255,255,255,0.06)",
+    transform: "scale(0.25)",
+    opacity: "0.78"
+  });
+
+  animateSafely(
+    ring,
+    [
+      { transform: "scale(0.25)", opacity: 0.78 },
+      { transform: `scale(${config.ringScale})`, opacity: 0 }
+    ],
+    {
+      duration: config.ringDuration,
+      easing: "ease-out",
+      fill: "forwards"
+    }
+  );
+
   root.appendChild(ring);
 
-  /*
-    中央柔光
-  */
+  /* 中央柔光 */
   const core = document.createElement("span");
-  core.className = "spark-core";
+  applyStyles(core, {
+    position: "absolute",
+    left: "0",
+    top: "0",
+    width: `${config.coreSize}px`,
+    height: `${config.coreSize}px`,
+    marginLeft: `${-config.coreSize / 2}px`,
+    marginTop: `${-config.coreSize / 2}px`,
+    borderRadius: "50%",
+    background:
+      "radial-gradient(circle, rgba(255,255,255,0.96) 0%, rgba(224,231,255,0.80) 32%, rgba(196,181,253,0.24) 55%, rgba(96,165,250,0.08) 68%, rgba(147,197,253,0) 80%)",
+    boxShadow:
+      "0 0 12px rgba(255,255,255,0.46), 0 0 24px rgba(196,181,253,0.18), 0 0 36px rgba(96,165,250,0.08)",
+    transform: "scale(0.35)",
+    opacity: "0"
+  });
+
+  animateSafely(
+    core,
+    [
+      { transform: "scale(0.35)", opacity: 0 },
+      { transform: "scale(1)", opacity: 1, offset: 0.18 },
+      { transform: "scale(1.75)", opacity: 0 }
+    ],
+    {
+      duration: config.coreDuration,
+      easing: "ease-out",
+      fill: "forwards"
+    }
+  );
+
   root.appendChild(core);
 
-  /*
-    星屑颜色池
-
-    这里尽量使用：
-    - 白色
-    - 浅蓝
-    - 浅紫
-    - 极淡粉
-
-    这样更适合你当前的深色背景和签名风格。
-  */
+  /* 星屑颜色池 */
   const colors = [
     "rgba(255, 255, 255, 0.92)",
-    "rgba(219, 234, 254, 0.86)",
+    "rgba(224, 231, 255, 0.88)",
     "rgba(191, 219, 254, 0.78)",
-    "rgba(233, 213, 255, 0.76)",
-    "rgba(255, 228, 230, 0.72)"
+    "rgba(216, 180, 254, 0.74)",
+    "rgba(196, 181, 253, 0.78)"
   ];
 
-  /*
-    创建星屑颗粒
-  */
-  for (let i = 0; i < SITE_CONFIG.clickSpark.particleCount; i++) {
+  /* 星屑颗粒 */
+  for (let i = 0; i < config.particleCount; i++) {
     const dot = document.createElement("span");
-    dot.className = "spark-dot";
 
-    /*
-      让星屑均匀分布在圆周上，
-      再加一点随机偏移，避免太机械。
-    */
+    const size = randomInRange(2, 4.2);
+    const color = pickRandom(colors);
+
     const angle =
-      (Math.PI * 2 * i) / SITE_CONFIG.clickSpark.particleCount +
+      (Math.PI * 2 * i) / config.particleCount +
       randomInRange(-0.28, 0.28);
 
-    const distance = randomInRange(
-      SITE_CONFIG.clickSpark.minDistance,
-      SITE_CONFIG.clickSpark.maxDistance
-    );
-
-    /*
-      dx / dy 是最终移动距离。
-      dy 额外减一点，让星屑略微向上漂，视觉更轻。
-    */
+    const distance = randomInRange(config.minDistance, config.maxDistance);
     const dx = Math.cos(angle) * distance;
     const dy = Math.sin(angle) * distance - randomInRange(2, 10);
+    const duration = randomInRange(config.minDuration, config.maxDuration);
+    const delay = randomInRange(0, 60);
 
-    /*
-      写入 CSS 变量，由 style.css 中的动画读取。
-    */
-    dot.style.setProperty("--dx", `${dx.toFixed(2)}px`);
-    dot.style.setProperty("--dy", `${dy.toFixed(2)}px`);
-    dot.style.setProperty("--size", `${randomInRange(2, 4.2).toFixed(1)}px`);
-    dot.style.setProperty("--delay", `${randomInRange(0, 60).toFixed(0)}ms`);
-    dot.style.setProperty(
-      "--duration",
-      `${randomInRange(
-        SITE_CONFIG.clickSpark.minDuration,
-        SITE_CONFIG.clickSpark.maxDuration
-      ).toFixed(0)}ms`
+    applyStyles(dot, {
+      position: "absolute",
+      left: "0",
+      top: "0",
+      width: `${size.toFixed(1)}px`,
+      height: `${size.toFixed(1)}px`,
+      marginLeft: `${(-size / 2).toFixed(1)}px`,
+      marginTop: `${(-size / 2).toFixed(1)}px`,
+      borderRadius: "50%",
+      background: color,
+      boxShadow: `0 0 8px ${color}, 0 0 18px rgba(196,181,253,0.12)`,
+      opacity: "0",
+      transform: "translate(0, 0) scale(0.4)"
+    });
+
+    animateSafely(
+      dot,
+      [
+        { transform: "translate(0, 0) scale(0.4)", opacity: 0 },
+        { opacity: 1, offset: 0.18 },
+        {
+          transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(1)`,
+          opacity: 0
+        }
+      ],
+      {
+        duration: duration,
+        delay: delay,
+        easing: "ease-out",
+        fill: "forwards"
+      }
     );
-    dot.style.setProperty("--color", pickRandom(colors));
 
     root.appendChild(dot);
   }
 
-  /*
-    挂到页面上
-  */
   document.body.appendChild(root);
 
-  /*
-    动画结束后删除 DOM，
-    防止页面里积累太多无用节点。
-  */
-  const lifetime =
-    SITE_CONFIG.clickSpark.maxDuration +
-    260;
-
+  /* 生命周期结束后删除 */
+  const lifetime = config.maxDuration + 320;
   window.setTimeout(() => {
     root.remove();
   }, lifetime);
 }
 
 /* =========================
-   工具函数：随机取数组中的一项
+   安全动画封装
+   如果浏览器不支持 animate，
+   就至少把元素显示出来后再移除
+   ========================= */
+function animateSafely(element, keyframes, options) {
+  if (typeof element.animate === "function") {
+    element.animate(keyframes, options);
+    return;
+  }
+
+  /*
+    极少数环境下的降级处理：
+    直接应用最后一帧，不至于完全没反应
+  */
+  const lastFrame = keyframes[keyframes.length - 1];
+  Object.keys(lastFrame).forEach((key) => {
+    if (key !== "offset") {
+      element.style[key] = String(lastFrame[key]);
+    }
+  });
+}
+
+/* =========================
+   批量设置内联样式
+   ========================= */
+function applyStyles(element, styles) {
+  Object.keys(styles).forEach((key) => {
+    element.style[key] = styles[key];
+  });
+}
+
+/* =========================
+   工具函数：随机取数组项
    ========================= */
 function pickRandom(list) {
   return list[Math.floor(Math.random() * list.length)];
 }
 
 /* =========================
-   工具函数：生成范围内随机数
+   工具函数：范围随机数
    ========================= */
 function randomInRange(min, max) {
   return Math.random() * (max - min) + min;
 }
+
+/* =========================
+   方便你在控制台手动测试
+   打开 F12 后可以执行：
+   createClickSpark(window.innerWidth / 2, window.innerHeight / 2)
+   ========================= */
+window.createClickSpark = createClickSpark;
