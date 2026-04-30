@@ -368,14 +368,14 @@ footer {
 }
 
 /* =========================
-   点击特效：樱花绽放版
-   设计思路：
-   1. 中央出现一朵完整樱花
-   2. 外圈小花瓣飘散
-   3. 柔光与环形波纹增强氛围
-   4. 小星点让效果更灵动
+   点击特效：梦幻微光樱花
+   特点：
+   1. 更小
+   2. 更轻
+   3. 更梦幻
+   4. 弱化“爆炸感”，改成柔和漂浮
    ========================= */
-.click-blossom {
+.dream-bloom {
   position: fixed;
   left: 0;
   top: 0;
@@ -383,108 +383,106 @@ footer {
   height: 0;
   pointer-events: none;
   z-index: 999999;
-  --aura-color: rgba(255, 204, 224, 0.60);
-  --ring-color: rgba(255, 239, 245, 0.88);
-  --spark-color: rgba(255, 255, 255, 0.92);
+  --halo-color: rgba(255, 214, 236, 0.55);
+  --ring-color: rgba(255, 245, 250, 0.88);
+  --star-color: rgba(255, 255, 255, 0.92);
 }
 
-.blossom-aura,
-.blossom-ring,
-.blossom-core {
+.dream-halo,
+.dream-ring,
+.dream-core {
   position: absolute;
   left: 0;
   top: 0;
   transform: translate(-50%, -50%);
 }
 
-.blossom-aura {
-  width: 42px;
-  height: 42px;
+.dream-halo {
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--aura-color) 0%, rgba(255, 255, 255, 0.18) 38%, rgba(255, 255, 255, 0) 72%);
-  filter: blur(7px);
-  animation: blossom-aura-pop 900ms ease-out forwards;
+  background: radial-gradient(
+    circle,
+    var(--halo-color) 0%,
+    rgba(255, 255, 255, 0.16) 48%,
+    rgba(255, 255, 255, 0) 78%
+  );
+  filter: blur(10px);
+  animation: dream-halo-fade 1250ms ease-out forwards;
 }
 
-.blossom-ring {
-  width: 20px;
-  height: 20px;
+.dream-ring {
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  border: 1.3px solid var(--ring-color);
-  box-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
-  animation: blossom-ring-expand 940ms ease-out forwards;
+  border: 1px solid var(--ring-color);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.10);
+  animation: dream-ring-expand 1200ms ease-out forwards;
 }
 
-.blossom-core {
-  width: 108px;
-  height: 108px;
+.dream-core {
+  width: 70px;
+  height: 70px;
   overflow: visible;
   filter:
-    drop-shadow(0 8px 16px rgba(255, 154, 182, 0.26))
-    drop-shadow(0 0 12px rgba(255, 255, 255, 0.18));
-  transform-origin: center center;
-  animation: blossom-core-bloom 980ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    drop-shadow(0 6px 14px rgba(255, 178, 208, 0.18))
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.12));
+  animation: dream-core-bloom 1150ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
-.blossom-petal-particle {
+.dream-petal {
   position: absolute;
   left: 0;
   top: 0;
-  width: 32px;
-  height: 32px;
+  width: 22px;
+  height: 30px;
   opacity: 0;
-  transform: translate(-50%, -50%) rotate(var(--start-rotate, 0deg)) scale(0.2);
+  transform: translate(-50%, -50%) rotate(var(--start-rotate, 0deg)) scale(0.25);
   transform-origin: 50% 50%;
-  animation: blossom-particle-drift var(--duration, 1100ms) cubic-bezier(0.20, 0.72, 0.22, 1) forwards;
+  animation: dream-petal-float var(--duration, 1500ms) cubic-bezier(0.18, 0.72, 0.22, 1) forwards;
 }
 
-.blossom-petal-particle svg {
+.dream-petal svg {
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 6px 12px rgba(255, 151, 183, 0.20));
+  filter: drop-shadow(0 5px 10px rgba(255, 170, 205, 0.18));
 }
 
-.blossom-spark {
+.dream-star {
   position: absolute;
   left: 0;
   top: 0;
-  width: var(--spark-size, 8px);
-  height: var(--spark-size, 8px);
+  width: var(--star-size, 4px);
+  height: var(--star-size, 4px);
+  border-radius: 50%;
+  background: var(--star-color);
+  box-shadow:
+    0 0 8px rgba(255, 255, 255, 0.52),
+    0 0 16px rgba(255, 230, 245, 0.26);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.2);
-  animation: blossom-spark-fly var(--duration, 820ms) ease-out forwards;
+  animation: dream-star-drift var(--duration, 900ms) ease-out forwards;
 }
 
-.blossom-spark::before,
-.blossom-spark::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  background: var(--spark-color);
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.42);
-  border-radius: 999px;
-  transform: translate(-50%, -50%);
-}
-
-.blossom-spark::before {
-  width: 100%;
-  height: 2px;
-}
-
-.blossom-spark::after {
-  width: 2px;
-  height: 100%;
-}
-
-@keyframes blossom-aura-pop {
+@keyframes dream-halo-fade {
   0% {
-    transform: translate(-50%, -50%) scale(0.2);
+    transform: translate(-50%, -50%) scale(0.25);
     opacity: 0;
   }
   18% {
     opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4.1);
+    opacity: 0;
+  }
+}
+
+@keyframes dream-ring-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25);
+    opacity: 0.85;
   }
   100% {
     transform: translate(-50%, -50%) scale(4.6);
@@ -492,54 +490,43 @@ footer {
   }
 }
 
-@keyframes blossom-ring-expand {
+@keyframes dream-core-bloom {
   0% {
-    transform: translate(-50%, -50%) scale(0.2);
-    opacity: 0.9;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(5.2);
-    opacity: 0;
-  }
-}
-
-@keyframes blossom-core-bloom {
-  0% {
-    transform: translate(-50%, -50%) scale(0.18) rotate(var(--core-rotate, 0deg));
+    transform: translate(-50%, -50%) scale(0.22) rotate(var(--core-rotate, 0deg));
     opacity: 0;
   }
   16% {
     opacity: 1;
   }
-  56% {
-    transform: translate(-50%, -50%) scale(1.06) rotate(calc(var(--core-rotate, 0deg) + 8deg));
+  52% {
+    transform: translate(-50%, -50%) scale(1.02) rotate(calc(var(--core-rotate, 0deg) + 6deg));
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, -50%) scale(0.92) rotate(calc(var(--core-rotate, 0deg) + 14deg));
+    transform: translate(-50%, -50%) scale(0.88) rotate(calc(var(--core-rotate, 0deg) + 10deg));
     opacity: 0;
   }
 }
 
-@keyframes blossom-particle-drift {
+@keyframes dream-petal-float {
   0% {
-    transform: translate(-50%, -50%) rotate(var(--start-rotate, 0deg)) scale(0.18);
+    transform: translate(-50%, -50%) rotate(var(--start-rotate, 0deg)) scale(0.25);
     opacity: 0;
   }
-  16% {
+  18% {
     opacity: 1;
   }
   100% {
     transform:
       translate(-50%, -50%)
       translate(var(--tx, 0px), var(--ty, 0px))
-      rotate(var(--end-rotate, 120deg))
-      scale(var(--end-scale, 1));
+      rotate(var(--end-rotate, 90deg))
+      scale(var(--end-scale, 0.92));
     opacity: 0;
   }
 }
 
-@keyframes blossom-spark-fly {
+@keyframes dream-star-drift {
   0% {
     transform: translate(-50%, -50%) scale(0.2);
     opacity: 0;
@@ -554,32 +541,20 @@ footer {
 }
 
 /* =========================
-   Live2D 扩展面板
-   目标：
-   1. 把 live2d 从“一个角落里的模型”
-      变成“有提示/可交互的看板娘助手”
-   2. 不依赖额外 HTML，JS 会自动插入
+   Live2D 辅助面板
+   更稳一点的版本
    ========================= */
 .live2d-assistant {
   position: fixed;
-  right: var(--live2d-panel-right);
-  bottom: var(--live2d-panel-bottom);
-  width: min(290px, calc(100vw - 32px));
+  right: var(--live2d-panel-right, 24px);
+  bottom: var(--live2d-panel-bottom, 300px);
+  width: min(270px, calc(100vw - 24px));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
   z-index: 70;
-  transition: 0.25s ease;
   pointer-events: none;
-}
-
-.live2d-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
-  pointer-events: auto;
 }
 
 .live2d-bubble {
@@ -589,7 +564,7 @@ footer {
   border-radius: 18px 18px 6px 18px;
   background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(226, 232, 240, 0.96);
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
   backdrop-filter: blur(12px);
   opacity: 0;
   transform: translateY(10px) scale(0.96);
@@ -607,8 +582,8 @@ footer {
   position: absolute;
   right: 22px;
   bottom: -10px;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   background: rgba(255, 255, 255, 0.96);
   border-right: 1px solid rgba(226, 232, 240, 0.96);
   border-bottom: 1px solid rgba(226, 232, 240, 0.96);
@@ -626,8 +601,16 @@ footer {
 
 .live2d-bubble-text {
   font-size: 0.94rem;
-  line-height: 1.75;
+  line-height: 1.7;
   color: #334155;
+}
+
+.live2d-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
 }
 
 .live2d-model-chip {
@@ -648,8 +631,8 @@ footer {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
-  box-shadow: 0 0 10px rgba(37, 99, 235, 0.30);
+  background: linear-gradient(135deg, #93c5fd, #2563eb);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.28);
 }
 
 .live2d-toolbar {
@@ -657,7 +640,6 @@ footer {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  pointer-events: auto;
 }
 
 .live2d-action {
@@ -665,7 +647,6 @@ footer {
   border: none;
   outline: none;
   cursor: pointer;
-
   padding: 9px 13px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
@@ -673,7 +654,6 @@ footer {
   border: 1px solid rgba(226, 232, 240, 0.96);
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
   backdrop-filter: blur(10px);
-
   font-size: 0.85rem;
   font-weight: 600;
   transition: 0.2s ease;
@@ -696,117 +676,26 @@ footer {
   color: #ffffff;
 }
 
-.live2d-restore {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 71;
-
-  display: none;
-  align-items: center;
-  gap: 8px;
-
-  appearance: none;
-  border: none;
-  outline: none;
-  cursor: pointer;
-
-  padding: 11px 16px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.88);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.28);
-  backdrop-filter: blur(12px);
-
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition: 0.22s ease;
-}
-
-.live2d-restore:hover {
-  background: rgba(30, 41, 59, 0.94);
-  transform: translateY(-1px);
-}
-
-.live2d-restore.show {
-  display: inline-flex;
-}
-
-body.live2d-hidden .live2d-assistant {
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
-}
-
-body.live2d-hidden #live2d-widget,
-body.live2d-hidden #live2dcanvas {
-  display: none !important;
-}
-
-/* 给 live2d 本体加一点阴影，不那么“贴图感” */
+/* Live2D 本体层级和阴影 */
 #live2d-widget,
-#live2dcanvas {
+#live2dcanvas,
+.live2d-widget-container {
   z-index: 55 !important;
 }
 
 #live2dcanvas {
-  filter: drop-shadow(0 18px 34px rgba(15, 23, 42, 0.18));
+  filter: drop-shadow(0 16px 30px rgba(15, 23, 42, 0.18));
 }
 
-/* =========================
-   响应式
-   ========================= */
-@media (max-width: 400px) {
-  .live2d-assistant,
-  .live2d-restore {
+/* 这里只在真正窄屏时隐藏 */
+@media (max-width: 560px) {
+  .live2d-assistant {
     display: none !important;
   }
 
   #live2d-widget,
-  #live2dcanvas {
+  #live2dcanvas,
+  .live2d-widget-container {
     display: none !important;
-  }
-}
-
-@media (max-width: 720px) {
-  .nav-inner {
-    flex-direction: column;
-  }
-
-  .hero {
-    min-height: auto;
-    padding-top: 80px;
-  }
-
-  .avatar-image {
-    width: 120px;
-    height: 120px;
-  }
-
-  .quote-text {
-    padding: 22px 24px 20px 28px;
-    line-height: 1.95;
-    letter-spacing: 0.03em;
-  }
-
-  .card {
-    padding: 22px;
-  }
-}
-
-/* 如果用户系统设置为减少动态效果 */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .btn,
-  .nav-links a,
-  .live2d-action,
-  .live2d-restore,
-  .live2d-assistant,
-  .live2d-bubble {
-    transition: none;
   }
 }
